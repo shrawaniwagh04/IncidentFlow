@@ -8,6 +8,7 @@ import {
 import { SeverityBadge, StatusBadge } from "./Badges";
 import { Time } from "./format";
 import { ResolveDialog } from "./ResolveDialog";
+import { PeoplePanel } from "../incident-roles/PeoplePanel";
 
 const touch = { minHeight: 44 } as const;
 const describeChange = (c: Change) => `${c.type}${c.reason ? ` (${c.reason})` : ""}`;
@@ -96,6 +97,8 @@ export function IncidentPage() {
         {i.resolutionSummary && <><dt>Resolution summary</dt><dd>{i.resolutionSummary}</dd></>}
         <dt>Description</dt><dd style={{ whiteSpace: "pre-wrap" }}>{i.description || "No description."}</dd>
       </dl>
+
+      <PeoplePanel publicId={i.publicId} />
 
       <section aria-labelledby="ctl-h">
         <h2 id="ctl-h">Update</h2>

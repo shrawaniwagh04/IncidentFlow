@@ -3,7 +3,6 @@ import { harness, seedUser, type Harness } from "../access-control/helpers.js";
 import type { Api } from "../incident-lifecycle/helpers.js";
 import { registerIncidentLifecycle } from "../../src/modules/incident-lifecycle/index.js";
 import { MemoryStore as LifecycleMemoryStore } from "../../src/modules/incident-lifecycle/store.memory.js";
-import type { Deps as LifecycleDeps } from "../../src/modules/incident-lifecycle/service.js";
 import { registerIncidentRoles } from "../../src/modules/incident-roles/index.js";
 import type { Deps as RolesDeps } from "../../src/modules/incident-roles/service.js";
 import { MemoryRolesStore } from "../../src/modules/incident-roles/store.memory.js";
@@ -14,7 +13,7 @@ export interface RH extends Harness {
   ls: LifecycleMemoryStore;
   rs: MemoryRolesStore;
   deps: RolesDeps;
-  lifecycle: LifecycleDeps;
+  lifecycle: ReturnType<typeof registerIncidentLifecycle>;
   users: { admin: User; ic: User; declarer: User; a: User; b: User; stakeholder: User; gone: User };
   services: { payments: number };
   as: (u: User) => Api;
@@ -25,10 +24,10 @@ export async function rolesHarness(wrapStore?: (s: MemoryRolesStore) => RolesSto
   const ls = new LifecycleMemoryStore();
   const rs = new MemoryRolesStore(ls);
   let deps!: RolesDeps;
-  let lifecycle!: LifecycleDeps;
+  let lifecycle!: ReturnType<typeof registerIncidentLifecycle>;
   const h = harness({
     extra: (app) => {
-      const log = (e: string, f: object) => h.logs.push(JSON.stringify({ e, f }));
+      const log = (e: string, f?: Record<string, unknown>) => { h.logs.push(JSON.stringify({ e, f })); };
       const clock = () => new Date(h.now.t);
       lifecycle = registerIncidentLifecycle(app, { store: ls, log, clock });
       deps = registerIncidentRoles(app, { store: wrapStore ? wrapStore(rs) : rs, log, clock });

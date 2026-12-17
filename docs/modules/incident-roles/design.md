@@ -96,3 +96,12 @@ Same error body as lifecycle (`{code,message,fields?}`); 409 body includes the c
 | REQ-13 | `expectedCommanderId` CAS, row lock |
 | REQ-14 | archived check |
 | REQ-15 | single transaction, indexes, no sync integrations |
+
+## Deviations (build, 2026-12-17)
+- **History is Admin/Responder only.** `GET /people/changes` returns 403 to Stakeholders (the matrix said "any authed"). Reason: the user decided Stakeholders see status updates only, not change history (docs/CONTEXT.md, lifecycle Q-4). `GET /people` stays open to Stakeholders.
+- **Own store port.** Roles has its own `RolesStore` (Knex and in-memory) so it does not edit lifecycle's `Store`. The Knex store writes `incident.commander_id` and `incident_outbox` with SQL on the same transaction. The in-memory store sits on lifecycle's `MemoryStore` (test-only).
+- **Event types are wider than lifecycle's `EventType` union.** Role events are written into `incident_outbox` (a text column) with a cast; consumers must switch on `type` as a string. Lifecycle's TypeScript union was not changed (not our module).
+- **Extra response field.** `GET /people` also returns `archived` so the UI can disable controls without a second call.
+- **Event payload shapes** (envelope as lifecycle: `{eventId,type,incidentId,actorId,at,payload}`): `commander_changed {publicId,from,to,note}`, `responder_added {publicId,userId,label}`, `responder_removed {publicId,userId,label}`, `responder_label_changed {publicId,userId,before,after}`.
+- **Picker limitation.** The user lookup from access-control returns id, name and email only (no role), so the add-responder and hand-off pickers cannot hide Stakeholders; the server rejects them with 422 and the message is shown.
+- **Index.** `role_change` is indexed on `(incident_id, seq)` instead of `(incident_id, at)`, because history is read in `seq` order.

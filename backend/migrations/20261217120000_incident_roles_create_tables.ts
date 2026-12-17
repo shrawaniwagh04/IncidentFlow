@@ -29,7 +29,7 @@ export async function up(knex: Knex): Promise<void> {
       after jsonb,
       note text CHECK (char_length(note) <= 500)
     );
-    CREATE INDEX role_change_incident_idx ON role_change (incident_id, at);
+    CREATE INDEX role_change_incident_idx ON role_change (incident_id, seq); -- history is read in seq order
 
     -- Append-only (REQ-11): trigger, so it holds even if the app role owns the table.
     CREATE FUNCTION incident_roles_deny_write() RETURNS trigger LANGUAGE plpgsql AS $$
