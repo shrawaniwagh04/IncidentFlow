@@ -8,6 +8,7 @@ import { UserMenu } from "./modules/access-control/UserMenu";
 import { AdminCatalogPage } from "./modules/incident-lifecycle/AdminCatalogPage";
 import { DeclarePage } from "./modules/incident-lifecycle/DeclarePage";
 import { IncidentPage } from "./modules/incident-lifecycle/IncidentPage";
+import { TimelinePage } from "./modules/incident-timeline/TimelinePage";
 
 const client = new QueryClient();
 
@@ -39,6 +40,7 @@ function Shell() {
         <Route path="/admin/catalog" element={<RequireAuth admin><AdminCatalogPage /></RequireAuth>} />
         <Route path="/incidents/new" element={<RequireAuth><DeclarePage /></RequireAuth>} />
         <Route path="/incidents/:publicId" element={<RequireAuth><IncidentPage /></RequireAuth>} />
+        <Route path="/incidents/:publicId/timeline" element={<RequireAuth><TimelinePage /></RequireAuth>} />
         <Route path="*" element={<RequireAuth><main><h1>Home</h1></main></RequireAuth>} />
       </Routes>
     </>

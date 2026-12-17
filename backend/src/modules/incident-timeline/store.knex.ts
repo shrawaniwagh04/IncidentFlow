@@ -62,9 +62,9 @@ export class KnexStore implements Store {
     }).returning("*");
     return toUpdate(r);
   }
-  async listStatusUpdates(incidentId: number, since: number) {
+  async listStatusUpdates(incidentId: number, since: number, limit: number) {
     return (await this.db("status_update").where("incident_id", incidentId).andWhere("seq", ">", since)
-      .orderBy([{ column: "posted_at", order: "desc" }, { column: "seq", order: "desc" }])).map(toUpdate);
+      .orderBy([{ column: "posted_at", order: "desc" }, { column: "seq", order: "desc" }]).limit(limit)).map(toUpdate);
   }
 
   async insertDeadLetter(d: DeadLetter) {

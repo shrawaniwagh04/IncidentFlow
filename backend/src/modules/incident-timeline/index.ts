@@ -30,6 +30,7 @@ export function registerIncidentTimeline(app: Application, o: TimelineOptions) {
 
 // Interface for other modules (design.md "API / interfaces" and "Events").
 export { createConsumer } from "./consumer.js";
+export { eventEnvelope, statusUpdatePostedEvent } from "./contract.js";
 export { deliverPending, drain, startOutboxWorker } from "./outbox.js";
 export type { StatusUpdateHandler } from "./outbox.js";
 export type { DomainEvent, StatusUpdatePosted } from "./types.js";

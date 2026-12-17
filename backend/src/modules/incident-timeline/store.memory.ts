@@ -69,9 +69,9 @@ export class MemoryStore implements Store {
     this.state.updates.push(row);
     return clone(row);
   }
-  async listStatusUpdates(incidentId: number, since: number) {
+  async listStatusUpdates(incidentId: number, since: number, limit: number) {
     return this.state.updates.filter((u) => u.incidentId === incidentId && u.seq > since)
-      .sort((a, b) => b.postedAt.getTime() - a.postedAt.getTime() || b.seq - a.seq).map(clone);
+      .sort((a, b) => b.postedAt.getTime() - a.postedAt.getTime() || b.seq - a.seq).slice(0, limit).map(clone);
   }
 
   async insertDeadLetter(d: DeadLetter) { this.state.dead.push(clone(d)); }

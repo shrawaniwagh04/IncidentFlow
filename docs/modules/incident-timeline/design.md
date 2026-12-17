@@ -105,3 +105,16 @@ Uniform error body `{code, message, fields?}`. Metrics: consumer lag, dead-lette
 | REQ-13 | single-transaction writes, no sync integration calls |
 | REQ-14 | `since=<seq>` and `maxSeq` |
 | REQ-15 | archived check in service; Resolved allowed |
+
+
+## Deviations (incident-timeline build, 2026-12-17)
+1. **Own outbox table.** `incident.status_update_posted` is written to `timeline_outbox` (same shape as `incident_outbox`), in the same transaction as the update and its system entry. This matches the separate OUT2 box in the architecture diagram. Slack's worker reads it with `deliverPending`/`startOutboxWorker` from this module. Malformed events go to a new `timeline_dead_letter` table (the design only said "dead-letter log").
+2. **Append-only by trigger only.** `timeline_entry`, `status_update` and `timeline_dead_letter` reject UPDATE/DELETE through triggers (same as incident-lifecycle); no separate role grants, because the app role and owner role are not separated yet.
+3. **`status_update` has a `seq` column** so `GET /updates?since=<seq>` is a stable cursor like the timeline. The response also carries `maxSeq`. `since` on both routes is a seq, never a time.
+4. **`maxSeq` is read before the page** and is meant to be taken from the first page when paging. At worst an entry is returned twice (clients dedupe by id); one is never missed.
+5. **Correction FK is composite** `(corrects_entry_id, incident_id) -> timeline_entry(id, incident_id)`, so the database itself enforces "same incident" (the service answers 404 for both a missing and a foreign target).
+6. **Actor text is not stored in system entry bodies.** The body holds the event text; the actor is `actor_id` and is resolved to a display name when read.
+7. **Status snapshot is read just before the write transaction**, not inside it, because the incident lives in another module's store. A status change landing in between yields a snapshot that is at most one change old.
+8. **Consumer parks events whose actor is not a user** (foreign-key failure) in the dead-letter table and acks them; any other storage failure is thrown so the worker retries.
+9. **UI placement.** The timeline, notes, updates and export live on their own page `/incidents/:publicId/timeline` (a route added to `App.tsx`). They are not embedded in incident-lifecycle's `IncidentPage`, which belongs to another module; `incident-visibility` will embed the components (T-26's `useTimeline` hook polls with `since`).
+10. **Export entry references** are `[#<seq>]` after each line, so "correction of #n" / "corrected by #n" can be followed in the file.

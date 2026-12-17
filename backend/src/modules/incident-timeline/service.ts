@@ -20,6 +20,9 @@ export interface Deps {
 
 export const SKEW_MS = 60_000;
 export const PAGE_MAX = 200;
+/** Updates are few per incident; the cap only guards the Stakeholder-facing read. Export reads up to EXPORT_MAX. */
+const UPDATES_MAX = 200;
+const EXPORT_MAX = 10_000;
 const STATUS_LABEL: Record<string, string> = {
   investigating: "Investigating", identified: "Identified", mitigating: "Mitigating", monitoring: "Monitoring", resolved: "Resolved",
 };
@@ -118,7 +121,7 @@ export async function listTimeline(d: Deps, publicId: string, o: { since: number
 /** Visible to every role: message, status, time and author name only (REQ-7). */
 export async function listUpdates(d: Deps, publicId: string, since: number) {
   const inc = await incidentOr404(d, publicId);
-  const rows = await d.store.listStatusUpdates(inc.id, since);
+  const rows = await d.store.listStatusUpdates(inc.id, since, UPDATES_MAX);
   const m = await names(d, rows.map((u) => u.actorId));
   return { items: rows.map((u) => toUpdateView(u, m)), maxSeq: rows.reduce((a, u) => Math.max(a, u.seq), since) };
 }
@@ -201,7 +204,7 @@ export async function exportMarkdown(d: Deps, publicId: string, include: { timel
       after = { occurredAt: last.occurredAt, seq: last.seq };
     }
   }
-  const updates = include.updates ? (await d.store.listStatusUpdates(inc.id, 0)).reverse() : [];
+  const updates = include.updates ? (await d.store.listStatusUpdates(inc.id, 0, EXPORT_MAX)).reverse() : [];
   const m = await names(d, [...rows.map((e) => e.actorId), ...updates.map((u) => u.actorId)]);
   const seqOf = new Map(rows.map((e) => [e.id, e.seq]));
   const correctedBy = new Map<string, number[]>();

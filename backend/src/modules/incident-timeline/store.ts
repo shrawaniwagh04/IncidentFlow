@@ -20,7 +20,7 @@ export interface Store {
 
   insertStatusUpdate(u: NewStatusUpdate): Promise<StatusUpdate>;
   /** Newest first. */
-  listStatusUpdates(incidentId: number, since: number): Promise<StatusUpdate[]>;
+  listStatusUpdates(incidentId: number, since: number, limit: number): Promise<StatusUpdate[]>;
 
   insertDeadLetter(d: DeadLetter): Promise<void>;
   countDeadLetters(): Promise<number>;

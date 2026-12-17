@@ -1,19 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { z } from "zod";
 import type { Logger } from "../access-control/scrub.js";
+import { eventEnvelope as envelope } from "./contract.js";
 import type { Metrics } from "./metrics.js";
 import type { Store } from "./store.js";
 import { genericText, renderEvent } from "./templates.js";
 import type { DomainEvent, IncidentReader } from "./types.js";
 
-const envelope = z.object({
-  eventId: z.string().min(1).max(100),
-  type: z.string().min(1).max(100),
-  incidentId: z.number().int().positive(),
-  actorId: z.uuid().nullish(),
-  at: z.iso.datetime({ offset: true }),
-  payload: z.unknown().optional(),
-});
+const FK_VIOLATION = "23503";
 
 export interface ConsumerDeps {
   store: Store;
@@ -47,10 +40,17 @@ export function createConsumer(d: ConsumerDeps) {
     try { body = renderEvent(ev); } catch { body = genericText(ev.type); } // a template bug must not block the feed
     const now = d.clock();
     const at = new Date(ev.at);
-    const entry = await d.store.insertEntry({
-      id: randomUUID(), incidentId: ev.incidentId, kind: "system", eventType: ev.type, actorId: ev.actorId ?? null,
-      occurredAt: at, recordedAt: now, body, payload: ev.payload ?? null, correctsEntryId: null, sourceEventId: ev.eventId,
-    });
+    let entry;
+    try {
+      entry = await d.store.insertEntry({
+        id: randomUUID(), incidentId: ev.incidentId, kind: "system", eventType: ev.type, actorId: ev.actorId ?? null,
+        occurredAt: at, recordedAt: now, body, payload: ev.payload ?? null, correctsEntryId: null, sourceEventId: ev.eventId,
+      });
+    } catch (e) {
+      // An actor that is not a user can never succeed: park it instead of retrying forever and blocking the incident's later events.
+      if ((e as { code?: string }).code === FK_VIOLATION) return dead(raw, "unknown actor");
+      throw e;
+    }
     d.metrics.recordLag(now.getTime() - at.getTime());
     if (!entry) { d.metrics.duplicates++; return; }
     d.metrics.consumed++;

@@ -73,6 +73,8 @@ Build order: 1. access-control → 2. incident-lifecycle → 3. incident-roles, 
 
 - incident-lifecycle: built **at the user's request while access-control was still in-progress** (2026-12-17), using access-control's `x-dev-user` stub. Backend, migration and UI done; T-1, T-2, T-25, T-27, T-28 open; DB tests ran on PGlite only. See its build-status.md. Marked `done` at the user's request (2026-12-17) with those items accepted as follow-ups.
 
+- incident-timeline: built **at the user's request while incident-lifecycle and access-control were not `done`** (2026-12-17). Backend, migration, UI done; T-23 (real load test), T-24 (manual a11y), T-25 (metrics backend/alerts) open; DB tests ran on PGlite only. `state` left `in-progress` until the user accepts those follow-ups. See its build-status.md.
+
 ## 5. Invariants (from requirements; never break)
 
 - Timeline and audit logs are append-only. Corrections are new entries. Incidents are never hard-deleted (archive only).
