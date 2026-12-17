@@ -1,6 +1,11 @@
 import knex from "knex";
 import { createApp } from "./app.js";
 import { KnexStore as LifecycleStore } from "./modules/incident-lifecycle/store.knex.js";
+import { KnexRolesStore } from "./modules/incident-roles/store.knex.js";
+import { startOutboxWorker as startLifecycleOutbox } from "./modules/incident-lifecycle/index.js";
+import { createConsumer } from "./modules/incident-timeline/consumer.js";
+import { Metrics as TimelineMetrics } from "./modules/incident-timeline/metrics.js";
+import { KnexStore as TimelineStore } from "./modules/incident-timeline/store.knex.js";
 import { ConsoleEmailSender } from "./modules/access-control/email.js";
 import { OidcAdapter } from "./modules/access-control/idp.js";
 import type { Runtime } from "./modules/access-control/runtime.js";
@@ -29,8 +34,17 @@ async function main() {
   if (config.initialAdminEmail) await seedInitialAdmin(rt, config.initialAdminEmail);
 
   const port = Number(process.env.PORT ?? 3000);
-  // No outbox worker is started yet: events stay queued until a consumer (incident-timeline, Slack, Jira) exists.
-  createApp({ accessControl: rt, incidentLifecycle: { store: new LifecycleStore(db), log: rt.log } }).listen(port, () => console.log(`API listening on :${port}`));
+  const lifecycleStore = new LifecycleStore(db);
+  const timelineStore = new TimelineStore(db);
+  // The lifecycle outbox worker feeds the timeline consumer. When slack-integration/jira-integration exist, wrap the handlers in one fan-out
+  // (a row is acked only when the handler resolves). Status-update events wait in timeline_outbox until Slack starts its own worker.
+  const consumer = createConsumer({ store: timelineStore, incidents: lifecycleStore, clock: () => new Date(), log: rt.log, metrics: new TimelineMetrics() });
+  startLifecycleOutbox(lifecycleStore, (e) => consumer(e), rt.log);
+  createApp({
+    accessControl: rt,
+    incidentLifecycle: { store: lifecycleStore, log: rt.log },
+    incidentTimeline: { store: timelineStore, incidents: lifecycleStore, log: rt.log },
+  }).listen(port, () => console.log(`API listening on :${port}`));
 }
 
 main().catch((e) => {

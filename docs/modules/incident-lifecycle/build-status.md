@@ -1,11 +1,12 @@
 ---
 module: incident-lifecycle
-state: in-progress
+state: done
 session_started: 2026-12-17 18:00
-updated: 2026-12-17 19:00
+updated: 2026-12-17 19:20
 depends_on: [access-control]
 ---
 ## Progress
+Marked `done` on 2026-12-17 at the user's explicit request, with the open items below accepted as follow-ups.
 Done with passing tests: T-3..T-24, T-26, T-29 (see tasks.md build notes).
 Not done: T-1 (CI/lint), T-2 (fixture only run on PGlite), T-25 (load test), T-27 (a11y, manual), T-28 (no metrics backend).
 Tests: backend 114 pass / 12 skipped without a DB; with PGlite (`TEST_DB_POOL_MAX=1`) all 126 pass (including access-control's previously skipped DB tests). Frontend 23 pass. typecheck and build pass.

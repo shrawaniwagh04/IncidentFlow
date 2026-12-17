@@ -4,10 +4,14 @@ import {
 } from "./modules/access-control/index.js";
 import type { Runtime } from "./modules/access-control/runtime.js";
 import { registerIncidentLifecycle, type LifecycleOptions } from "./modules/incident-lifecycle/index.js";
+import { registerIncidentTimeline, type TimelineOptions } from "./modules/incident-timeline/index.js";
+import { registerIncidentRoles, type RolesOptions } from "./modules/incident-roles/index.js";
 
 export interface AppDeps {
   accessControl?: Runtime;
   incidentLifecycle?: LifecycleOptions;
+  incidentTimeline?: TimelineOptions;
+  incidentRoles?: RolesOptions;
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -21,6 +25,8 @@ export function createApp(deps: AppDeps = {}) {
   });
   if (deps.accessControl) registerAccessControl(app, deps.accessControl);
   if (deps.accessControl && deps.incidentLifecycle) registerIncidentLifecycle(app, deps.incidentLifecycle);
+  if (deps.accessControl && deps.incidentTimeline) registerIncidentTimeline(app, deps.incidentTimeline);
+  if (deps.accessControl && deps.incidentRoles) registerIncidentRoles(app, deps.incidentRoles);
   app.use(notFoundHandler);
   app.use(errorHandler(() => deps.accessControl));
   return app;

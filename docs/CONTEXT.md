@@ -71,7 +71,7 @@ Created 2026-12-17: package manifests, build/test commands and the folder layout
 
 Build order: 1. access-control → 2. incident-lifecycle → 3. incident-roles, incident-timeline, action-item → 4. incident-visibility → 5. integration-resilience → 6. slack-integration, jira-integration.
 
-- incident-lifecycle: built **at the user's request while access-control was still in-progress** (2026-12-17), using access-control's `x-dev-user` stub. Backend, migration and UI done; T-1, T-2, T-25, T-27, T-28 open; DB tests ran on PGlite only. See its build-status.md. Not committed as `done`.
+- incident-lifecycle: built **at the user's request while access-control was still in-progress** (2026-12-17), using access-control's `x-dev-user` stub. Backend, migration and UI done; T-1, T-2, T-25, T-27, T-28 open; DB tests ran on PGlite only. See its build-status.md. Marked `done` at the user's request (2026-12-17) with those items accepted as follow-ups.
 
 ## 5. Invariants (from requirements; never break)
 

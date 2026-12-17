@@ -1,7 +1,7 @@
 ---
 module: incident-lifecycle
 doc: test
-status: draft
+status: built
 updated: 2026-12-17
 ---
 
