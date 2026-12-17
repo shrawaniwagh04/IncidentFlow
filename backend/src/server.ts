@@ -1,5 +1,6 @@
 import knex from "knex";
 import { createApp } from "./app.js";
+import { KnexStore as LifecycleStore } from "./modules/incident-lifecycle/store.knex.js";
 import { ConsoleEmailSender } from "./modules/access-control/email.js";
 import { OidcAdapter } from "./modules/access-control/idp.js";
 import type { Runtime } from "./modules/access-control/runtime.js";
@@ -28,7 +29,8 @@ async function main() {
   if (config.initialAdminEmail) await seedInitialAdmin(rt, config.initialAdminEmail);
 
   const port = Number(process.env.PORT ?? 3000);
-  createApp({ accessControl: rt }).listen(port, () => console.log(`API listening on :${port}`));
+  // No outbox worker is started yet: events stay queued until a consumer (incident-timeline, Slack, Jira) exists.
+  createApp({ accessControl: rt, incidentLifecycle: { store: new LifecycleStore(db), log: rt.log } }).listen(port, () => console.log(`API listening on :${port}`));
 }
 
 main().catch((e) => {

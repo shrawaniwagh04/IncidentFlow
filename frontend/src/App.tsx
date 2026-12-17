@@ -5,6 +5,9 @@ import { AdminUsersPage } from "./modules/access-control/AdminUsersPage";
 import { AuthProvider, useAuth } from "./modules/access-control/AuthContext";
 import { LoginPage } from "./modules/access-control/LoginPage";
 import { UserMenu } from "./modules/access-control/UserMenu";
+import { AdminCatalogPage } from "./modules/incident-lifecycle/AdminCatalogPage";
+import { DeclarePage } from "./modules/incident-lifecycle/DeclarePage";
+import { IncidentPage } from "./modules/incident-lifecycle/IncidentPage";
 
 const client = new QueryClient();
 
@@ -24,6 +27,8 @@ function Shell() {
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.5rem 1rem" }}>
         <nav style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
           <strong>Incident Flow</strong>
+          {me && me.role !== "stakeholder" && <Link to="/incidents/new">Declare incident</Link>}
+          {me?.role === "admin" && <Link to="/admin/catalog">Catalog</Link>}
           {me?.role === "admin" && <Link to="/admin/users">Users</Link>}
         </nav>
         <UserMenu />
@@ -31,6 +36,9 @@ function Shell() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/admin/users" element={<RequireAuth admin><AdminUsersPage /></RequireAuth>} />
+        <Route path="/admin/catalog" element={<RequireAuth admin><AdminCatalogPage /></RequireAuth>} />
+        <Route path="/incidents/new" element={<RequireAuth><DeclarePage /></RequireAuth>} />
+        <Route path="/incidents/:publicId" element={<RequireAuth><IncidentPage /></RequireAuth>} />
         <Route path="*" element={<RequireAuth><main><h1>Home</h1></main></RequireAuth>} />
       </Routes>
     </>

@@ -3,9 +3,11 @@ import {
   errorHandler, notFoundHandler, publicRoute, registerAccessControl, securityHeaders,
 } from "./modules/access-control/index.js";
 import type { Runtime } from "./modules/access-control/runtime.js";
+import { registerIncidentLifecycle, type LifecycleOptions } from "./modules/incident-lifecycle/index.js";
 
 export interface AppDeps {
   accessControl?: Runtime;
+  incidentLifecycle?: LifecycleOptions;
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -18,6 +20,7 @@ export function createApp(deps: AppDeps = {}) {
     res.json({ status: "ok" });
   });
   if (deps.accessControl) registerAccessControl(app, deps.accessControl);
+  if (deps.accessControl && deps.incidentLifecycle) registerIncidentLifecycle(app, deps.incidentLifecycle);
   app.use(notFoundHandler);
   app.use(errorHandler(() => deps.accessControl));
   return app;

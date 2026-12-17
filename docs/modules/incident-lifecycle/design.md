@@ -115,3 +115,15 @@ Uniform error body `{code, message, fields?}`. Structured log per write: inciden
 | REQ-14 | UTC columns, ISO-8601 serialization |
 | REQ-15 | single-transaction writes, indexes, no sync integration calls |
 | REQ-16 | `version` column, 409 response |
+
+## Deviations (build, 2026-12-17)
+- **IC must be an active Admin or Responder** (422 otherwise). The design only says "active user", but a Stakeholder IC could never pass the write guard.
+- **Archived incidents reject severity/status/edit writes** (422 `archived`) until unarchived. Not specified; avoids a hidden incident being reopened.
+- **Reopen clears `resolution_summary` and `resolved_at` on the incident**; the old summary is kept in `incident_change.before`.
+- **`incident_change`/`catalog_audit` have a `seq` identity column** used for ordering, because timestamps can tie.
+- **Append-only is enforced by triggers (UPDATE/DELETE), not by grants alone**, so it holds when the app role owns the tables. TRUNCATE is not blocked (it would break other modules' test fixtures that `TRUNCATE "user" CASCADE`).
+- **Event envelope** is `{eventId, type, incidentId (numeric id), actorId, at, payload:{publicId, before, after, reason}}` to match the shared bus schema in CLAUDE.md; the design listed the fields flat.
+- **Outbox claims only the earliest undelivered row per incident**, so per-incident order survives retries. A multi-event incident needs one pass per event (`drain` loops).
+- **`errors.ts` imports `AppError` from `access-control/errors.js`** (not in its public index) because the shared error handler only formats that class.
+- **No outbox worker is started in `server.ts`** until a consumer exists; events stay queued (delivering to a no-op would lose them).
+- **Stale-version 409 body** is `{code, message, current}` where `current` includes `lastChange` (who/when).

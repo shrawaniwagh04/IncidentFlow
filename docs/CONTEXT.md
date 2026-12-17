@@ -71,6 +71,8 @@ Created 2026-12-17: package manifests, build/test commands and the folder layout
 
 Build order: 1. access-control → 2. incident-lifecycle → 3. incident-roles, incident-timeline, action-item → 4. incident-visibility → 5. integration-resilience → 6. slack-integration, jira-integration.
 
+- incident-lifecycle: built **at the user's request while access-control was still in-progress** (2026-12-17), using access-control's `x-dev-user` stub. Backend, migration and UI done; T-1, T-2, T-25, T-27, T-28 open; DB tests ran on PGlite only. See its build-status.md. Not committed as `done`.
+
 ## 5. Invariants (from requirements; never break)
 
 - Timeline and audit logs are append-only. Corrections are new entries. Incidents are never hard-deleted (archive only).
@@ -97,6 +99,7 @@ Resolved cross-module (recorded in the specs): lifecycle Q-4 (Stakeholders see s
 
 ## 7. Changelog
 
+- 2026-12-17: incident-lifecycle built against the dev identity stub (user's choice). Reviews run; open items in its build-status.md.
 - 2026-12-17: access-control built except DB-dependent and manual tasks (user chose not to install PostgreSQL). User decided: one generic denial message for all denied sign-ins (review R-C2); invite emails use an adapter with console/test senders for now.
 - 2026-12-17: File created. Recorded React + Node as decided, with other stack choices delegated to Claude's recommendations.
 - 2026-12-17: Recorded stack, Google OIDC, AWS, no SLAs, invite emails, declare rules and session/email assumptions as decided.
