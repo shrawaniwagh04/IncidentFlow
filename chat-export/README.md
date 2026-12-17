@@ -1,0 +1,28 @@
+# Chat export index
+
+One file per Claude Code session, numbered in order of start time (sess1 = earliest). Generated from the local session transcripts; not merged.
+
+- [sess1.md](sess1.md) — Session 1: Requirement.md from problem statement (2026-12-17T11:03:07.300Z)
+- [sess2.md](sess2.md) — Session 2: Review skills for UI, code, UX, performance (2026-12-17T11:06:27.009Z)
+- [sess3.md](sess3.md) — Session 3: Module creation skill with spec files (2026-12-17T11:07:44.510Z)
+- [sess4.md](sess4.md) — Session 4: Build-module skill for parallel builds (2026-12-17T11:09:21.118Z)
+- [sess5.md](sess5.md) — Session 5: Create-module slash command (2026-12-17T11:10:06.078Z)
+- [sess6.md](sess6.md) — Session 6: CLAUDE.md codebase documentation setup (2026-12-17T11:19:44.289Z)
+- [sess7.md](sess7.md) — Session 7: CLAUDE.md global context (2026-12-17T11:20:47.195Z)
+- [sess8.md](sess8.md) — Session 8: Dependent and independent modules list (2026-12-17T11:22:24.803Z)
+- [sess9.md](sess9.md) — Session 9: Module file review with UI, UX, and test skills (2026-12-17T11:30:33.980Z)
+- [sess10.md](sess10.md) — Session 10: CLAUDE.md module review rule (2026-12-17T11:34:16.007Z)
+- [sess11.md](sess11.md) — Session 11: Access-control module build (2026-12-17T11:36:25.608Z)
+- [sess12.md](sess12.md) — Session 12: Parallel module builds in IncidentFlow (2026-12-17T11:38:01.779Z)
+- [sess13.md](sess13.md) — Session 13: Incident-lifecycle module build (2026-12-17T11:39:56.921Z)
+- [sess14.md](sess14.md) — Session 14: /build-module command (2026-12-17T11:47:32.627Z)
+- [sess15.md](sess15.md) — Session 15: Incident-lifecycle module build (2026-12-17T11:52:22.782Z)
+- [sess16.md](sess16.md) — Session 16: Incident-roles module build (2026-12-17T11:53:02.107Z)
+- [sess17.md](sess17.md) — Session 17: /build-module command (2026-12-17T11:55:37.796Z)
+- [sess18.md](sess18.md) — Session 18: Incident-timeline module build (2026-12-17T11:56:20.208Z)
+- [sess19.md](sess19.md) — Session 19: Incident-roles module build (2026-12-17T12:06:54.107Z)
+- [sess20.md](sess20.md) — Session 20: Incident-timeline module build (2026-12-17T12:07:13.299Z)
+- [sess21.md](sess21.md) — Session 21: Action-item module build (2026-12-17T12:10:42.085Z)
+- [sess22.md](sess22.md) — Session 22: Chat export to chat-export folder (2026-12-17T12:15:27.006Z)
+- [sess23.md](sess23.md) — Session 23: /build-module action-item (2026-12-17T12:19:10.617Z)
+- [sess24.md](sess24.md) — Session 24: Incident-visibility module build (2026-12-17T12:20:16.072Z)
