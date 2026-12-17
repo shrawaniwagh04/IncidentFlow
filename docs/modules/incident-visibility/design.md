@@ -117,3 +117,11 @@ Error shape `{code, message, fields?}` as in lifecycle. Client maps to plain-lan
 | REQ-14 | `<time>` + RelativeTime |
 | REQ-15 | Skeleton/empty/error/stale components, error mapping |
 | REQ-16 | `ic=me` quick filter chip |
+
+## Deviations (build, 2026-12-17)
+- Action-item path is `/incidents/{id}/action-items` (from its design), not `/actions` as written above.
+- `includeArchived` by a non-Admin returns 403 (design allowed "ignored/403"). The dashboard never includes archived incidents; only the list has the toggle.
+- The detail page is a read view. Mutating controls stay in their owner modules: the lifecycle page moved to `/incidents/:publicId/manage` (link "Manage incident"); status updates are posted on the timeline page. Only the note form (`NoteForm`) is embedded in the timeline section.
+- Each section runs its own poller (plus the `/version` gate for the header) instead of one shared poller. The timeline reuses incident-timeline's `useTimeline` (10 s, no jitter; it does not poll at once when the tab becomes visible).
+- Trigram indexes are created only if `pg_trgm` can be created; otherwise search scans sequentially.
+- Dashboard "Apply new order" lock also applies while the pointer hovers over the table, not only on keyboard focus.

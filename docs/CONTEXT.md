@@ -77,6 +77,8 @@ Build order: 1. access-control → 2. incident-lifecycle → 3. incident-roles, 
 
 - incident-roles: built **at the user's request while incident-lifecycle and access-control were not `done`** (2026-12-17), on the dev identity stub. Backend, migration and UI done; T-20 (real-concurrency run), T-22 (load), T-23 (manual a11y), T-24 (inactive-IC gauge) open; DB tests ran on PGlite only. `state` left `in-progress`. See its build-status.md. Deviation: role-change history is Admin/Responder only (Stakeholder decision).
 
+- incident-visibility: built **at the user's request while access-control, incident-roles and incident-timeline were not `done` and action-item was not built** (2026-12-17). Dashboard, list/search, detail page, live refresh done; T-31..T-35 open; action-items section is a contract stub (404 shows "not available yet"). DB tests ran on PGlite only. `state` left `in-progress`. See its build-status.md and contracts.md.
+
 ## 5. Invariants (from requirements; never break)
 
 - Timeline and audit logs are append-only. Corrections are new entries. Incidents are never hard-deleted (archive only).
@@ -103,6 +105,7 @@ Resolved cross-module (recorded in the specs): lifecycle Q-4 (Stakeholders see s
 
 ## 7. Changelog
 
+- 2026-12-17: incident-visibility built with stubs for action-item (user's choice). Reviews run; open items in its build-status.md.
 - 2026-12-17: incident-lifecycle built against the dev identity stub (user's choice). Reviews run; open items in its build-status.md.
 - 2026-12-17: access-control built except DB-dependent and manual tasks (user chose not to install PostgreSQL). User decided: one generic denial message for all denied sign-ins (review R-C2); invite emails use an adapter with console/test senders for now.
 - 2026-12-17: File created. Recorded React + Node as decided, with other stack choices delegated to Claude's recommendations.

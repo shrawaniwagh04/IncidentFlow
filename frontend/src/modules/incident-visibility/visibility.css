@@ -1,0 +1,26 @@
+/* incident-visibility: responsive table-to-cards, visually-hidden helper, focus and changed-row cues. No animation anywhere. */
+.vis-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.vis-table { width: 100%; border-collapse: collapse; }
+.vis-table th, .vis-table td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ccc; vertical-align: top; }
+.vis-table thead th { position: sticky; top: 0; background: #fff; }
+.vis-table tr[data-changed="true"] { outline: 3px solid #1f5f8b; outline-offset: -3px; }
+.vis-table a.vis-row-link { display: inline-block; min-height: 44px; line-height: 44px; font-weight: 600; }
+.vis-sort { background: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; padding: 0; }
+.vis-chip { display: inline-flex; align-items: center; gap: 0.25rem; border: 1px solid #555; border-radius: 16px; padding: 0 0.25rem 0 0.6rem; margin: 0.15rem; min-height: 44px; }
+.vis-chip button { min-width: 44px; min-height: 44px; background: none; border: 0; font: inherit; cursor: pointer; }
+.vis-touch { min-height: 44px; }
+.vis-detail-cols { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; align-items: start; }
+.vis-tabs { display: none; gap: 0.5rem; margin: 0.5rem 0; }
+.vis-header { position: sticky; top: 0; background: #fff; padding: 0.5rem 0; border-bottom: 2px solid #888; z-index: 2; }
+.vis-timeline-scroll { max-height: 60vh; overflow: auto; border: 1px solid #ccc; padding: 0 0.5rem; }
+@media (max-width: 640px) {
+  .vis-table, .vis-table tbody, .vis-table tr, .vis-table td { display: block; width: 100%; box-sizing: border-box; }
+  .vis-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .vis-table tr { border: 1px solid #888; border-radius: 6px; margin: 0.6rem 0; padding: 0.25rem; }
+  .vis-table td { display: flex; justify-content: space-between; gap: 1rem; border: 0; }
+  .vis-table td::before { content: attr(data-label); font-weight: 700; }
+  .vis-detail-cols { grid-template-columns: 1fr; }
+  .vis-tabs { display: flex; }
+  .vis-pane[data-active="false"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

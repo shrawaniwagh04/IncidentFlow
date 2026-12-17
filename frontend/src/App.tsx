@@ -9,6 +9,9 @@ import { AdminCatalogPage } from "./modules/incident-lifecycle/AdminCatalogPage"
 import { DeclarePage } from "./modules/incident-lifecycle/DeclarePage";
 import { IncidentPage } from "./modules/incident-lifecycle/IncidentPage";
 import { TimelinePage } from "./modules/incident-timeline/TimelinePage";
+import { DashboardPage } from "./modules/incident-visibility/DashboardPage";
+import { IncidentDetailPage } from "./modules/incident-visibility/IncidentDetailPage";
+import { IncidentListPage } from "./modules/incident-visibility/IncidentListPage";
 
 const client = new QueryClient();
 
@@ -28,6 +31,8 @@ function Shell() {
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.5rem 1rem" }}>
         <nav style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
           <strong>Incident Flow</strong>
+          {me && <Link to="/">Dashboard</Link>}
+          {me && <Link to="/incidents">Incidents</Link>}
           {me && me.role !== "stakeholder" && <Link to="/incidents/new">Declare incident</Link>}
           {me?.role === "admin" && <Link to="/admin/catalog">Catalog</Link>}
           {me?.role === "admin" && <Link to="/admin/users">Users</Link>}
@@ -39,9 +44,12 @@ function Shell() {
         <Route path="/admin/users" element={<RequireAuth admin><AdminUsersPage /></RequireAuth>} />
         <Route path="/admin/catalog" element={<RequireAuth admin><AdminCatalogPage /></RequireAuth>} />
         <Route path="/incidents/new" element={<RequireAuth><DeclarePage /></RequireAuth>} />
-        <Route path="/incidents/:publicId" element={<RequireAuth><IncidentPage /></RequireAuth>} />
+        <Route path="/incidents" element={<RequireAuth><IncidentListPage /></RequireAuth>} />
+        <Route path="/incidents/:publicId" element={<RequireAuth><IncidentDetailPage /></RequireAuth>} />
+        <Route path="/incidents/:publicId/manage" element={<RequireAuth><IncidentPage /></RequireAuth>} />
         <Route path="/incidents/:publicId/timeline" element={<RequireAuth><TimelinePage /></RequireAuth>} />
-        <Route path="*" element={<RequireAuth><main><h1>Home</h1></main></RequireAuth>} />
+        <Route path="/" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+        <Route path="*" element={<RequireAuth><main><h1>Page not found</h1><p><Link to="/">Back to the dashboard</Link></p></main></RequireAuth>} />
       </Routes>
     </>
   );

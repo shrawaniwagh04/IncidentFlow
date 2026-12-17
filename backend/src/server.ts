@@ -2,6 +2,7 @@ import knex from "knex";
 import { createApp } from "./app.js";
 import { KnexStore as LifecycleStore } from "./modules/incident-lifecycle/store.knex.js";
 import { KnexRolesStore } from "./modules/incident-roles/store.knex.js";
+import { KnexVisibilityStore } from "./modules/incident-visibility/store.knex.js";
 import { startOutboxWorker as startLifecycleOutbox } from "./modules/incident-lifecycle/index.js";
 import { createConsumer } from "./modules/incident-timeline/consumer.js";
 import { Metrics as TimelineMetrics } from "./modules/incident-timeline/metrics.js";
@@ -44,6 +45,7 @@ async function main() {
     accessControl: rt,
     incidentLifecycle: { store: lifecycleStore, log: rt.log },
     incidentTimeline: { store: timelineStore, incidents: lifecycleStore, log: rt.log },
+    incidentVisibility: { store: new KnexVisibilityStore(db), log: rt.log },
   }).listen(port, () => console.log(`API listening on :${port}`));
 }
 
